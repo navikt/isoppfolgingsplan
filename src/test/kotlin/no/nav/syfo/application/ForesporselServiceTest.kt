@@ -10,10 +10,7 @@ import no.nav.syfo.infrastructure.database.dropData
 import no.nav.syfo.infrastructure.database.repository.ForesporselRepository
 import no.nav.syfo.infrastructure.journalforing.JournalforingService
 import no.nav.syfo.infrastructure.kafka.VarselProducer
-import no.nav.syfo.infrastructure.kafka.esyfovarsel.EsyfovarselHendelse
-import no.nav.syfo.infrastructure.kafka.esyfovarsel.EsyfovarselHendelseProducer
-import no.nav.syfo.infrastructure.kafka.esyfovarsel.HendelseType
-import no.nav.syfo.infrastructure.kafka.esyfovarsel.NarmesteLederHendelse
+import no.nav.syfo.infrastructure.kafka.budstikka.BudstikkaProducer
 import no.nav.syfo.shouldBeEqualTo
 import no.nav.syfo.shouldNotBeEqualTo
 import org.apache.kafka.clients.producer.KafkaProducer
@@ -27,9 +24,9 @@ import java.util.concurrent.Future
 class ForesporselServiceTest {
     private val externalMockEnvironment = ExternalMockEnvironment.instance
     private val database = externalMockEnvironment.database
-    private val kafkaProducerMock = mockk<KafkaProducer<String, EsyfovarselHendelse>>()
+    private val kafkaProducerMock = mockk<KafkaProducer<String, String>>()
     private val varselProducer =
-        VarselProducer(narmesteLederVarselProducer = EsyfovarselHendelseProducer(kafkaProducerMock))
+        VarselProducer(narmesteLederVarselProducer = BudstikkaProducer(kafkaProducerMock))
     private val journalforingService =
         JournalforingService(
             dokarkivClient = externalMockEnvironment.dokarkivClient,
@@ -94,14 +91,15 @@ class ForesporselServiceTest {
         results.size shouldBeEqualTo 1
         assertTrue(results.any { it.isSuccess })
 
-        val producerRecordSlot = slot<ProducerRecord<String, EsyfovarselHendelse>>()
+        val producerRecordSlot = slot<ProducerRecord<String, String>>()
         verify(exactly = 1) { kafkaProducerMock.send(capture(producerRecordSlot)) }
 
-        val esyfovarselHendelse = producerRecordSlot.captured.value() as NarmesteLederHendelse
-        esyfovarselHendelse.arbeidstakerFnr shouldBeEqualTo UserConstants.ARBEIDSTAKER_PERSONIDENT.value
-        esyfovarselHendelse.orgnummer shouldBeEqualTo UserConstants.VIRKSOMHETSNUMMER.value
-        esyfovarselHendelse.narmesteLederFnr shouldBeEqualTo UserConstants.NARMESTELEDER_FNR.value
-        esyfovarselHendelse.type shouldBeEqualTo HendelseType.NL_OPPFOLGINGSPLAN_FORESPORSEL
+        val record = producerRecordSlot.captured
+        record.topic() shouldBeEqualTo "team-esyfo.budstikka.v1"
+        record.key() shouldBeEqualTo UserConstants.VIRKSOMHETSNUMMER.value
+        record.headers().lastHeader("eventId").value().decodeToString() shouldBeEqualTo
+            foresporselService.getForesporsler(UserConstants.ARBEIDSTAKER_PERSONIDENT).single().uuid.toString()
+        record.value().contains("\"sakstype\":\"OPPFOLGINGSPLAN\"") shouldBeEqualTo true
 
         assertTrue(foresporselService.publishedNarmestelederVarsler().isEmpty())
     }

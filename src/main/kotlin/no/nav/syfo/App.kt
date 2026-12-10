@@ -21,15 +21,14 @@ import no.nav.syfo.infrastructure.database.databaseModule
 import no.nav.syfo.infrastructure.database.repository.ForesporselRepository
 import no.nav.syfo.infrastructure.journalforing.JournalforingService
 import no.nav.syfo.infrastructure.kafka.VarselProducer
-import no.nav.syfo.infrastructure.kafka.esyfovarsel.EsyfovarselHendelse
-import no.nav.syfo.infrastructure.kafka.esyfovarsel.EsyfovarselHendelseProducer
-import no.nav.syfo.infrastructure.kafka.esyfovarsel.EsyfovarselHendelseSerializer
+import no.nav.syfo.infrastructure.kafka.budstikka.BudstikkaProducer
 import no.nav.syfo.infrastructure.kafka.identhendelse.IdenthendelseConsumer
 import no.nav.syfo.infrastructure.kafka.identhendelse.IdenthendelseService
 import no.nav.syfo.infrastructure.kafka.identhendelse.launchIdenthendelseConsumer
 import no.nav.syfo.infrastructure.kafka.kafkaAivenProducerConfig
 import no.nav.syfo.infrastructure.metric.METRICS_REGISTRY
 import org.apache.kafka.clients.producer.KafkaProducer
+import org.apache.kafka.common.serialization.StringSerializer
 import org.slf4j.LoggerFactory
 
 fun main() {
@@ -57,13 +56,13 @@ fun main() {
                 ),
         )
     val kafkaProducer =
-        KafkaProducer<String, EsyfovarselHendelse>(
-            kafkaAivenProducerConfig<EsyfovarselHendelseSerializer>(
+        KafkaProducer<String, String>(
+            kafkaAivenProducerConfig<StringSerializer>(
                 kafkaEnvironment = environment.kafka
             ),
         )
     val narmesteLederVarselProducer =
-        EsyfovarselHendelseProducer(
+        BudstikkaProducer(
             producer = kafkaProducer,
         )
     val varselProducer =
