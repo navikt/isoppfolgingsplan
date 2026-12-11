@@ -12,6 +12,7 @@ import no.nav.syfo.domain.Foresporsel
 import org.apache.kafka.clients.producer.KafkaProducer
 import org.apache.kafka.clients.producer.ProducerRecord
 import org.slf4j.LoggerFactory
+import kotlin.time.toKotlinInstant
 
 class BudstikkaProducer(
     private val producer: KafkaProducer<String, String>,
@@ -35,6 +36,7 @@ class BudstikkaProducer(
                     sakstype = Arbeidsgiversak.Type.OPPFOLGINGSPLAN,
                     text = MESSAGE_TEXT,
                     messageType = Arbeidsgivervarsel.MessageType.BESKJED,
+                    visibleUntil = foresporsel.createdAt.plusWeeks(VISIBLE_WEEKS).toInstant().toKotlinInstant(),
                     sendingWindow = SendingWindow.BUDSTIKKA_OPENING_HOURS,
                 )
 
@@ -55,6 +57,7 @@ class BudstikkaProducer(
     companion object {
         private val log = LoggerFactory.getLogger(this::class.java)
 
+        private const val VISIBLE_WEEKS = 4L
         private const val MESSAGE_TEXT = "Vi trenger en oppfølgingsplan fra deg"
         private const val EMAIL_TITLE = "Nav ber om oppfølgingsplan"
         private const val EMAIL_BODY =

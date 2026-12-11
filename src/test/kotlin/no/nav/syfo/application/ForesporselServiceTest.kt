@@ -85,7 +85,7 @@ class ForesporselServiceTest {
 
     @Test
     fun `sends unpublished foresporsel to narmeste leder`() {
-        foresporselRepository.createForesporsel(generateForesporsel())
+        val foresporsel = foresporselRepository.createForesporsel(generateForesporsel())
 
         val results = foresporselService.publishedNarmestelederVarsler()
         results.size shouldBeEqualTo 1
@@ -98,8 +98,11 @@ class ForesporselServiceTest {
         record.topic() shouldBeEqualTo "team-esyfo.budstikka.v1"
         record.key() shouldBeEqualTo UserConstants.VIRKSOMHETSNUMMER.value
         record.headers().lastHeader("eventId").value().decodeToString() shouldBeEqualTo
-            foresporselService.getForesporsler(UserConstants.ARBEIDSTAKER_PERSONIDENT).single().uuid.toString()
+            foresporsel.uuid.toString()
         record.value().contains("\"sakstype\":\"OPPFOLGINGSPLAN\"") shouldBeEqualTo true
+        record.value().contains(
+            "\"visibleUntil\":\"${foresporsel.createdAt.plusWeeks(4).toInstant()}\"",
+        ) shouldBeEqualTo true
 
         assertTrue(foresporselService.publishedNarmestelederVarsler().isEmpty())
     }
