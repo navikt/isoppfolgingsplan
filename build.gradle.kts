@@ -4,6 +4,7 @@ group = "no.nav.syfo"
 version = "0.0.1"
 
 val isyfoBackendCommonVersion = "1.3.3"
+val budstikkaKontraktVersion = "0.7.0"
 
 val confluentVersion = "8.4.0"
 val flywayVersion = "13.13.0"
@@ -46,6 +47,7 @@ dependencies {
     implementation(kotlin("reflect"))
 
     implementation("no.nav.syfo:isyfo-backend-common:$isyfoBackendCommonVersion")
+    implementation("no.nav.syfo:budstikka-kontrakt:$budstikkaKontraktVersion")
 
     implementation("io.ktor:ktor-client-apache5:$ktorVersion")
     implementation("io.ktor:ktor-client-content-negotiation:$ktorVersion")
