@@ -7,7 +7,7 @@ val isyfoBackendCommonVersion = "1.3.3"
 val budstikkaKontraktVersion = "0.7.0"
 
 val confluentVersion = "8.4.0"
-val flywayVersion = "13.13.0"
+val flywayVersion = "13.14.0"
 val hikariVersion = "7.1.0"
 val postgresVersion = "42.7.15"
 val postgresEmbeddedVersion = "2.2.3"
@@ -20,7 +20,7 @@ val jacksonDatatypeVersion = "2.23.0"
 val jacksonDatabindVersion = "3.3.0"
 val ktorVersion = "3.6.2"
 val mockkVersion = "1.14.13"
-val nimbusJoseJwtVersion = "10.11"
+val nimbusJoseJwtVersion = "10.11.1"
 
 plugins {
     kotlin("jvm") version "2.5.0"
