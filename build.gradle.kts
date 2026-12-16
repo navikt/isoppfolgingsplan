@@ -115,7 +115,10 @@ kotlin {
 
 tasks {
     jar {
-        manifest.attributes["Main-Class"] = "no.nav.syfo.AppKt"
+        manifest.attributes(
+            "Main-Class" to "no.nav.syfo.AppKt",
+            "Enable-Native-Access" to "ALL-UNNAMED",
+        )
     }
 
     register("printVersion") {
@@ -132,6 +135,7 @@ tasks {
     }
 
     test {
+        jvmArgs("--enable-native-access=ALL-UNNAMED")
         useJUnitPlatform()
         testlogger {
             theme = ThemeType.STANDARD_PARALLEL
