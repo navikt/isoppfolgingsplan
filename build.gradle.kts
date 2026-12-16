@@ -25,7 +25,7 @@ val nimbusJoseJwtVersion = "10.11"
 plugins {
     kotlin("jvm") version "2.5.0"
     id("com.gradleup.shadow") version "8.3.8"
-    id("org.jlleitschuh.gradle.ktlint") version "12.2.0"
+    id("org.jlleitschuh.gradle.ktlint") version "15.0.1"
     id("com.adarshr.test-logger") version "4.0.0"
 }
 
@@ -35,6 +35,10 @@ repositories {
     maven {
         url = uri("https://github-package-registry-mirror.gc.nav.no/cached/maven-release")
     }
+}
+
+ktlint {
+    version.set("1.0.1")
 }
 
 configurations.all {
@@ -106,7 +110,7 @@ dependencies {
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
 }
 
 tasks {
@@ -114,7 +118,7 @@ tasks {
         manifest.attributes["Main-Class"] = "no.nav.syfo.AppKt"
     }
 
-    create("printVersion") {
+    register("printVersion") {
         doLast {
             println(project.version)
         }

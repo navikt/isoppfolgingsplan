@@ -6,6 +6,7 @@ enum class BrevkodeType(
     FORESPORSEL_OPPFOLGINGSPLAN("OPPF_FORESPORSEL_OPPFOLGINGSPLAN"),
 }
 
+@ConsistentCopyVisibility
 data class Dokument private constructor(
     val brevkode: String,
     val dokumentKategori: String? = null,

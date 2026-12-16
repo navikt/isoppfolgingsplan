@@ -1,5 +1,6 @@
 package no.nav.syfo.infrastructure.clients.dokarkiv.dto
 
+@ConsistentCopyVisibility
 data class AvsenderMottaker private constructor(
     val id: String?,
     val idType: String?,
