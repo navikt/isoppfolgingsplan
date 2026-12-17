@@ -7,6 +7,7 @@ enum class BrukerIdType(
     VIRKSOMHETSNUMMER("ORGNR"),
 }
 
+@ConsistentCopyVisibility
 data class Bruker private constructor(
     val id: String,
     val idType: String,

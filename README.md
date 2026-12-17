@@ -19,7 +19,7 @@ Applikasjon for å be om oppfølgingsplan fra arbeidsgiver i sykefraværsoppføl
 
 #### Requirements
 
-* JDK 21
+* JDK 25
 
 ### Build
 
